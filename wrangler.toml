@@ -2,28 +2,12 @@ name = "jarvis-brain"
 main = "worker.js"
 compatibility_date = "2026-01-01"
 
-[assets]
-directory = "."
-binding = "ASSETS"
-# The AI handler lives on "/", which is also the index.html asset, so the
-# Worker must run first; GET requests are then handed to ASSETS itself.
-run_worker_first = true
-
-# Long-term fact memory ("remember that ...") lives in Workers KV.
-# Create the namespace once, then paste its id here and redeploy:
-#
-#   npx wrangler kv namespace create JARVIS_MEMORY
-#
-# Without the binding the Worker still runs; save_memory simply reports that
-# memory is not configured instead of failing the conversation.
-#
+# Uncomment and fill in your existing KV namespace ID if you bind JARVIS_MEMORY via wrangler.toml:
 # [[kv_namespaces]]
 # binding = "JARVIS_MEMORY"
-# id = "<paste the id printed by wrangler>"
+# id = "YOUR_KV_NAMESPACE_ID"
 
-# Secrets (never put values in this file):
-#   npx wrangler secret put GROQ_API_KEY
-#   npx wrangler secret put FISH_API_KEY
-#   npx wrangler secret put TAVILY_API_KEY     # optional live search
-#   npx wrangler secret put SERPER_API_KEY     # optional alternative
-#
+# Uncomment if serving static web assets (index.html, manifest, icons) from a folder:
+# [assets]
+# directory = "./public"
+# binding = "ASSETS"
