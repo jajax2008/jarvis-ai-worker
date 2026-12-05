@@ -15,7 +15,7 @@
  *
  * POST /tts  { "text": "...", "voice_id": "..." }  -> audio/mpeg (Fish Audio)
  * GET  /health                  -> { ok, chat, tts, voice } for the phone's uplink check
- * GET  /                        -> static assets (index.html, manifest, icons)
+ * GET  /                        -> the same health JSON (no static files are served)
  *
  * Env:
  *   GROQ_API_KEY   (required for /chat)
@@ -612,6 +612,11 @@ async function callGroq(messages, env, useTools) {
       max_tokens: MAX_TOKENS,
       temperature: 0.5
     };
+    if (!(env && env.GROQ_BASE_URL) && /^openai\/gpt-oss-/.test(model)) {
+      /* Keep reasoning short: every reasoning token counts toward the free
+         8K TPM budget and delays the first spoken word. */
+      payload.reasoning_effort = 'low';
+    }
     if (useTools) {
       payload.tools = TOOLS;
       payload.tool_choice = 'auto';
@@ -645,12 +650,17 @@ async function callGroq(messages, env, useTools) {
             Authorization: 'Bearer ' + apiKey,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({
-            model,
-            messages,
-            max_tokens: MAX_TOKENS,
-            temperature: 0.5
-          })
+          body: JSON.stringify(Object.assign(
+            {
+              model,
+              messages,
+              max_tokens: MAX_TOKENS,
+              temperature: 0.5
+            },
+            !(env && env.GROQ_BASE_URL) && /^openai\/gpt-oss-/.test(model)
+              ? { reasoning_effort: 'low' }
+              : {}
+          ))
         });
         if (retryRes.ok) {
           const retryData = await retryRes.json();
@@ -867,10 +877,6 @@ export default {
 
       if (path === '/tts' && request.method === 'POST') {
         return await handleTts(request, env);
-      }
-
-      if (env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
-        return await env.ASSETS.fetch(request);
       }
 
       if (path === '/' && (request.method === 'GET' || request.method === 'HEAD')) {

@@ -6,9 +6,3 @@ compatibility_date = "2026-01-01"
 # [[kv_namespaces]]
 # binding = "JARVIS_MEMORY"
 # id = "YOUR_KV_NAMESPACE_ID"
-
-# Uncomment if serving static web assets (index.html, manifest, icons) from a folder:
-# [assets]
-# directory = "./public"
-# binding = "ASSETS"
-#
